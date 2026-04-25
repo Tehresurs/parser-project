@@ -1,4 +1,4 @@
-import os
+﻿import os
 import re
 import win32com.client as win32
 from docx import Document
@@ -21,7 +21,7 @@ col2_3_4_data = []   # B-D: 2-я строка, 4-6 ячейки
 col5_data = []       # E: 3-я строка, 2-я ячейка (дата)
 file_names = []      # F: Имя файла до "_"
 
-# --- Словарь для замены значений в F ---
+# --- Словарь для замены значений в F и Г ---
 replace_dict = {
     "Евракор": 'АО «Евракор»',
     "Лесные технологии": 'ООО «Лесные Технологии»',
@@ -37,7 +37,7 @@ replace_dict = {
     "ЭСМ": 'ООО «ЭнергоСтройМонтаж»',
     "ЮГС": 'ООО «Юграгидрострой»',
     "ЮНС": 'ООО «Югранефтестрой»',
-    "ЮПИ": 'ООО «Югорский проектный институт»',  # Исправлено: добавлена запятая
+    "ЮПИ": 'ООО «Югорский проектный институт»',
     "РОСЭКСПО": 'ООО «РОСЭКСПО»'
 }
 
@@ -163,7 +163,7 @@ ws = wb.active
 ws.title = "Data"
 
 # Добавляем шапку
-headers = ["A", "B", "C", "D", "E", "F", "Г"]
+headers = ["A", "B", "C", "D", "E", "F", "Подрядная организация"]
 for col, header in enumerate(headers, start=1):
     ws.cell(row=1, column=col, value=header)
 
@@ -185,12 +185,12 @@ for i in range(max_len):
     if val5:
         e_cell.number_format = "DD.MM.YYYY"
 
-    # F: вставка и замена значения по словарю
-    f_value = replace_dict.get(fname, fname)
-    ws.cell(row=row_idx, column=6, value=f_value)
+    # F: короткое имя файла
+    ws.cell(row=row_idx, column=6, value=fname)
 
-    # Г: наименование подрядной организации
-    g_cell = ws.cell(row=row_idx, column=7, value="")
+    # Г: Полное наименование подрядной организации из словаря
+    contractor_name = replace_dict.get(fname, fname)
+    ws.cell(row=row_idx, column=7, value=contractor_name)
     
 wb.save("dataFiles.xlsx")
 print("Готово! Данные сохранены в dataFiles.xlsx")
